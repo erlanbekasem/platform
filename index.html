@@ -1,0 +1,1474 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartLMS - AI білім беру платформасы</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Навигация */
+        .navbar {
+            background: rgba(15, 12, 41, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 0;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(79, 70, 229, 0.3);
+        }
+
+        .navbar .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .nav-brand i {
+            color: #4f46e5;
+            font-size: 2rem;
+        }
+
+        .nav-brand span {
+            background: linear-gradient(135deg, #fff 0%, #4f46e5 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            color: #fff;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+            cursor: pointer;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: #4f46e5;
+        }
+
+        .nav-auth {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-name {
+            color: #4f46e5;
+            font-weight: 600;
+        }
+
+        .btn {
+            padding: 10px 24px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(79, 70, 229, 0.4);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #4f46e5;
+            color: #4f46e5;
+        }
+
+        .btn-outline:hover {
+            background: rgba(79, 70, 229, 0.1);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            color: white;
+        }
+
+        .btn-large {
+            padding: 14px 32px;
+            font-size: 1rem;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+
+        /* Модальды терезе */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            padding: 2rem;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 700px;
+            border: 1px solid rgba(79, 70, 229, 0.3);
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-content h2 {
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #a0a0c0;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(79, 70, 229, 0.3);
+            border-radius: 8px;
+            color: white;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #4f46e5;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .modal-buttons button {
+            flex: 1;
+        }
+
+        .switch-form {
+            text-align: center;
+            margin-top: 1rem;
+            color: #a0a0c0;
+        }
+
+        .switch-form a {
+            color: #4f46e5;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .error-message {
+            background: rgba(220, 38, 38, 0.2);
+            border: 1px solid #dc2626;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            color: #dc2626;
+            font-size: 0.875rem;
+        }
+
+        /* Hero бөлімі */
+        .hero {
+            padding: 120px 0 80px;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+        }
+
+        .hero-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        .badge {
+            background: rgba(79, 70, 229, 0.2);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            color: #4f46e5;
+            display: inline-block;
+            margin-bottom: 1rem;
+        }
+
+        .hero-text h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            line-height: 1.2;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #4f46e5, #a855f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-text p {
+            color: #a0a0c0;
+            font-size: 1.125rem;
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 3rem;
+        }
+
+        .stats {
+            display: flex;
+            gap: 3rem;
+        }
+
+        .stat h3 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #4f46e5;
+        }
+
+        .stat p {
+            font-size: 0.875rem;
+            color: #a0a0c0;
+            margin: 0;
+        }
+
+        .hero-image {
+            position: relative;
+        }
+
+        .ai-orb {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+        }
+
+        .orb {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(79, 70, 229, 0.4), transparent);
+            border-radius: 50%;
+            animation: pulse 3s ease-in-out infinite;
+        }
+
+        .orb-delay {
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(168, 85, 247, 0.3), transparent);
+            border-radius: 50%;
+            animation: pulse 4s ease-in-out infinite;
+            animation-delay: 1s;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.2); opacity: 0.8; }
+        }
+
+        .hero-image img {
+            position: relative;
+            width: 100%;
+            border-radius: 20px;
+            z-index: 1;
+        }
+
+        /* Мүмкіндіктер */
+        .features {
+            padding: 80px 0;
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .section-header h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .section-header p {
+            color: #a0a0c0;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+
+        .feature-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            padding: 2rem;
+            border-radius: 20px;
+            text-align: center;
+            transition: all 0.3s;
+            border: 1px solid rgba(79, 70, 229, 0.2);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            border-color: #4f46e5;
+        }
+
+        .feature-icon {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+        }
+
+        .feature-icon i {
+            font-size: 2rem;
+        }
+
+        /* Курстар */
+        .courses {
+            padding: 80px 0;
+        }
+
+        .courses-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .course-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            overflow: hidden;
+            transition: all 0.3s;
+            border: 1px solid rgba(79, 70, 229, 0.2);
+            cursor: pointer;
+        }
+
+        .course-card:hover {
+            transform: translateY(-5px);
+            border-color: #4f46e5;
+        }
+
+        .course-image {
+            height: 200px;
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .course-image i {
+            font-size: 4rem;
+        }
+
+        .course-info {
+            padding: 1.5rem;
+        }
+
+        .course-info h3 {
+            margin-bottom: 0.5rem;
+        }
+
+        .course-info p {
+            color: #a0a0c0;
+            margin-bottom: 1rem;
+        }
+
+        .course-meta {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            font-size: 0.875rem;
+            color: #4f46e5;
+        }
+
+        .progress-bar {
+            background: rgba(255, 255, 255, 0.1);
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #4f46e5, #7c3aed);
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s;
+        }
+
+        /* Курс ішкі беті */
+        .course-detail {
+            padding: 100px 0 60px;
+        }
+
+        .course-header {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(79, 70, 229, 0.3);
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: none;
+            border: none;
+            color: #4f46e5;
+            cursor: pointer;
+            margin-bottom: 1rem;
+            font-size: 1rem;
+        }
+
+        .lesson-list {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .lesson-item {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid rgba(79, 70, 229, 0.2);
+        }
+
+        .lesson-item:hover {
+            border-color: #4f46e5;
+            transform: translateX(5px);
+        }
+
+        .lesson-item.completed {
+            border-color: #10b981;
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .lesson-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .lesson-status {
+            color: #10b981;
+        }
+
+        .test-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 1.5rem;
+        }
+
+        .test-question {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .test-question p {
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .test-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+        }
+
+        .test-option input {
+            cursor: pointer;
+        }
+
+        .test-result {
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 12px;
+            display: none;
+        }
+
+        .test-result.success {
+            background: rgba(16, 185, 129, 0.2);
+            border: 1px solid #10b981;
+            display: block;
+        }
+
+        .test-result.fail {
+            background: rgba(220, 38, 38, 0.2);
+            border: 1px solid #dc2626;
+            display: block;
+        }
+
+        /* Чат */
+        .chat-widget {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 350px;
+            background: rgba(15, 12, 41, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            border: 1px solid rgba(79, 70, 229, 0.3);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+        }
+
+        .chat-header {
+            padding: 15px;
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            border-radius: 15px 15px 0 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+
+        .chat-header i {
+            font-size: 1.2rem;
+        }
+
+        .chat-header span {
+            flex: 1;
+            font-weight: 600;
+        }
+
+        .chat-toggle {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+        }
+
+        .chat-body {
+            max-height: 400px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-messages {
+            flex: 1;
+            height: 300px;
+            overflow-y: auto;
+            padding: 15px;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            display: flex;
+        }
+
+        .message.bot {
+            justify-content: flex-start;
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .message p {
+            max-width: 80%;
+            padding: 10px 15px;
+            border-radius: 15px;
+            font-size: 0.875rem;
+        }
+
+        .message.bot p {
+            background: rgba(79, 70, 229, 0.2);
+        }
+
+        .message.user p {
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+        }
+
+        .chat-input {
+            padding: 15px;
+            border-top: 1px solid rgba(79, 70, 229, 0.3);
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(79, 70, 229, 0.3);
+            border-radius: 8px;
+            color: white;
+        }
+
+        .chat-input button {
+            padding: 10px 15px;
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+        }
+
+        .chat-widget.minimized .chat-body {
+            display: none;
+        }
+
+        /* Кабинет */
+        .dashboard {
+            padding: 100px 0 80px;
+        }
+
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1.5rem;
+            border-radius: 15px;
+            text-align: center;
+            border: 1px solid rgba(79, 70, 229, 0.2);
+        }
+
+        .stat-card i {
+            font-size: 2rem;
+            color: #4f46e5;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-card h3 {
+            font-size: 1.5rem;
+        }
+
+        .ai-recommendation {
+            background: linear-gradient(135deg, rgba(79, 70, 229, 0.2), rgba(124, 58, 237, 0.2));
+            padding: 1.5rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            border-left: 4px solid #4f46e5;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid rgba(79, 70, 229, 0.3);
+            padding-bottom: 1rem;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            background: none;
+            border: none;
+            color: #a0a0c0;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .tab.active {
+            color: #4f46e5;
+            border-bottom: 2px solid #4f46e5;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        footer {
+            text-align: center;
+            padding: 40px;
+            border-top: 1px solid rgba(79, 70, 229, 0.2);
+            color: #a0a0c0;
+        }
+
+        @media (max-width: 768px) {
+            .hero-content {
+                grid-template-columns: 1fr;
+            }
+            .nav-links {
+                display: none;
+            }
+            .hero-text h1 {
+                font-size: 2rem;
+            }
+            .chat-widget {
+                width: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand" onclick="showPage('home')">
+                <i class="fas fa-brain"></i>
+                <span>SmartLMS</span>
+            </div>
+            <div class="nav-links" id="navLinks">
+                <a onclick="showPage('home')" class="active">Басты бет</a>
+                <a onclick="showPage('courses')">Курстар</a>
+                <a onclick="showPage('dashboard')">Кабинет</a>
+            </div>
+            <div class="nav-auth" id="navAuth"></div>
+        </div>
+    </nav>
+
+    <!-- Басты бет -->
+    <div id="homePage">
+        <section class="hero">
+            <div class="container">
+                <div class="hero-content">
+                    <div class="hero-text">
+                        <span class="badge">AI-интеграцияланған LMS</span>
+                        <h1>Жасанды интеллектпен<br><span class="gradient-text">тиімді оқу</span></h1>
+                        <p>SmartLMS - білім беру саласындағы инновациялық платформа. Жеке оқу жоспары, интеллектуалды тестілеу және AI-көмекші.</p>
+                        <div class="hero-buttons">
+                            <button class="btn btn-primary btn-large" onclick="showAuthModal('login')">Бастау <i class="fas fa-arrow-right"></i></button>
+                            <button class="btn btn-outline btn-large" onclick="scrollToFeatures()">Толығырақ</button>
+                        </div>
+                        <div class="stats">
+                            <div class="stat"><h3>5000+</h3><p>Белсенді студент</p></div>
+                            <div class="stat"><h3>200+</h3><p>Онлайн курс</p></div>
+                            <div class="stat"><h3>98%</h3><p>Оқу тиімділігі</p></div>
+                        </div>
+                    </div>
+                    <div class="hero-image">
+                        <div class="ai-orb"><div class="orb"></div><div class="orb-delay"></div></div>
+                        <img src="https://placehold.co/500x400/1a1a2e/4f46e5?text=AI+Learning" alt="AI Learning">
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="features" id="features">
+            <div class="container">
+                <div class="section-header">
+                    <span class="badge">Мүмкіндіктер</span>
+                    <h2>AI не ұсынады?</h2>
+                    <p>Жасанды интеллект элементтері оқу үдерісін толықтай өзгертеді</p>
+                </div>
+                <div class="features-grid">
+                    <div class="feature-card"><div class="feature-icon"><i class="fas fa-robot"></i></div><h3>AI-көмекші</h3><p>24/7 жасанды интеллект көмекшісі</p></div>
+                    <div class="feature-card"><div class="feature-icon"><i class="fas fa-chart-line"></i></div><h3>Жеке оқу жоспары</h3><p>Оқу үлгеріміңізге қарай бейімделген жоспар</p></div>
+                    <div class="feature-card"><div class="feature-icon"><i class="fas fa-microphone-alt"></i></div><h3>Дауыстық басқару</h3><p>Дауыс арқылы платформаны басқару</p></div>
+                    <div class="feature-card"><div class="feature-icon"><i class="fas fa-brain"></i></div><h3>Адаптивті тестілеу</h3><p>Білім деңгейіңізге сай тесттер</p></div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Курстар беті -->
+    <div id="coursesPage" style="display: none;">
+        <section class="courses">
+            <div class="container">
+                <div class="section-header">
+                    <span class="badge">Курстар</span>
+                    <h2>Танымал курстар</h2>
+                    <p>AI ұсынған үздік білім бағдарламалары</p>
+                </div>
+                <div class="courses-grid" id="coursesGrid"></div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Курс ішкі беті -->
+    <div id="courseDetailPage" style="display: none;">
+        <div class="course-detail">
+            <div class="container">
+                <button class="back-btn" onclick="showCoursesPage()">
+                    <i class="fas fa-arrow-left"></i> Барлық курстар
+                </button>
+                <div id="courseDetailContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Кабинет беті -->
+    <div id="dashboardPage" style="display: none;">
+        <section class="dashboard">
+            <div class="container">
+                <div class="dashboard-header">
+                    <span class="badge">Жеке кабинет</span>
+                    <h2>Қош келдіңіз, <span id="userName">Қолданушы</span>!</h2>
+                    <p>Сіздің оқу жоспарыңыз AI арқылы бейімделген</p>
+                </div>
+                <div class="dashboard-stats">
+                    <div class="stat-card"><i class="fas fa-book"></i><h3 id="completedCourses">0</h3><p>Аяқталған курс</p></div>
+                    <div class="stat-card"><i class="fas fa-clock"></i><h3 id="studyHours">0</h3><p>Оқу сағаты</p></div>
+                    <div class="stat-card"><i class="fas fa-trophy"></i><h3 id="certificates">0</h3><p>Сертификат</p></div>
+                    <div class="stat-card"><i class="fas fa-chart-line"></i><h3 id="progress">0</h3><p>Жалпы прогресс %</p></div>
+                </div>
+                <div class="ai-recommendation">
+                    <i class="fas fa-robot" style="margin-right: 10px; color: #4f46e5;"></i>
+                    <strong>AI ұсынысы:</strong> 
+                    <span id="aiRecommendation">Тіркеліп, оқуды бастаңыз!</span>
+                </div>
+                <div class="tabs">
+                    <button class="tab active" data-tab="current">Ағымдағы курстар</button>
+                    <button class="tab" data-tab="completed">Аяқталған курстар</button>
+                </div>
+                <div id="currentTab" class="tab-content active"><div class="courses-grid" id="currentCourses"></div></div>
+                <div id="completedTab" class="tab-content"><div class="courses-grid" id="completedCoursesList"></div></div>
+            </div>
+        </section>
+    </div>
+
+    <footer><div class="container"><p>© 2026 SmartLMS. Жасанды интеллектпен білім беру платформасы.</p></div></footer>
+
+    <!-- Модальды терезелер -->
+    <div id="authModal" class="modal">
+        <div class="modal-content">
+            <h2 id="modalTitle">Кіру</h2>
+            <div id="authError" class="error-message" style="display: none;"></div>
+            <form id="authForm">
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="authEmail" required placeholder="example@email.com">
+                </div>
+                <div class="form-group">
+                    <label>Құпия сөз</label>
+                    <input type="password" id="authPassword" required placeholder="********">
+                </div>
+                <div id="nameField" class="form-group" style="display: none;">
+                    <label>Аты-жөні</label>
+                    <input type="text" id="authFullname" placeholder="Аты-жөніңіз">
+                </div>
+                <div class="modal-buttons">
+                    <button type="submit" class="btn btn-primary" id="authSubmitBtn">Кіру</button>
+                    <button type="button" class="btn btn-outline" onclick="closeAuthModal()">Жабу</button>
+                </div>
+            </form>
+            <div class="switch-form">
+                <span id="switchText">Аккаунтыңыз жоқ па?</span>
+                <a id="switchLink">Тіркелу</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Чат -->
+    <div class="chat-widget" id="chatWidget">
+        <div class="chat-header" id="chatHeader">
+            <i class="fas fa-robot"></i>
+            <span>AI Көмекші</span>
+            <button class="chat-toggle"><i class="fas fa-chevron-down"></i></button>
+        </div>
+        <div class="chat-body">
+            <div class="chat-messages" id="chatMessages">
+                <div class="message bot"><p>Сәлем! Мен SmartLMS AI көмекшісімін. Алдымен тіркеліңіз немесе кіріңіз!</p></div>
+            </div>
+            <div class="chat-input">
+                <input type="text" id="chatInput" placeholder="Сұрағыңызды жазыңыз...">
+                <button id="sendChat"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Пайдаланушыларды сақтау
+        let users = JSON.parse(localStorage.getItem('lms_users')) || [];
+        let currentUser = JSON.parse(localStorage.getItem('lms_current_user')) || null;
+        let currentCourse = null;
+
+        // Курстар (САБАҚТАР ЖӘНЕ ТЕСТТЕР ҚОСЫЛДЫ)
+        const courses = [
+            { 
+                id: 1, 
+                title: "Python бағдарламалау", 
+                description: "Python тілін нөлден бастап үйреніңіз", 
+                duration: "40 сағат", 
+                lessons: 45, 
+                progress: 0, 
+                level: "Бастаушы", 
+                icon: "fab fa-python",
+                courseLessons: [
+                    { id: 1, title: "1-сабақ: Python негіздері", content: "Python - қарапайым және қуатты бағдарламалау тілі. Бұл сабақта айнымалылар, деректер типтері және print() функциясын үйренесіз.", videoUrl: "https://www.youtube.com/embed/_uQrJ0TkZlc", completed: false },
+                    { id: 2, title: "2-сабақ: Шартты операторлар", content: "if, elif, else конструкцияларын үйреніңіз. Бағдарламада шешім қабылдауды меңгересіз.", videoUrl: "https://www.youtube.com/embed/Z1Yd7upQsXY", completed: false }
+                ],
+                test: {
+                    questions: [
+                        { question: "Python тіліндегі дұрыс print() синтаксисі қайсысы?", options: ["print 'Hello'", "print('Hello')", "echo 'Hello'", "console.log('Hello')"], correct: 1 },
+                        { question: "Python тіліндегі айнымалыны дұрыс жазу қайсысы?", options: ["2myvar", "my-var", "my_var", "my var"], correct: 2 },
+                        { question: "Python тіліндегі шартты оператор қайсысы?", options: ["if", "for", "while", "switch"], correct: 0 }
+                    ],
+                    completed: false
+                }
+            },
+            { 
+                id: 2, 
+                title: "Жасанды интеллект негіздері", 
+                description: "AI және Machine Learning негіздері", 
+                duration: "50 сағат", 
+                lessons: 60, 
+                progress: 0, 
+                level: "Орташа", 
+                icon: "fas fa-brain",
+                courseLessons: [
+                    { id: 1, title: "1-сабақ: AI деген не?", content: "Жасанды интеллект - машиналардың адам сияқты ойлау қабілеті. Бұл сабақта AI тарихы мен қолдану салаларын үйренесіз.", videoUrl: "https://www.youtube.com/embed/4RixMPF4xis", completed: false },
+                    { id: 2, title: "2-сабақ: Machine Learning негіздері", content: "Machine Learning - деректерден үйренетін алгоритмдер. Бұл сабақта бақыланатын және бақыланбайтын оқытуды үйренесіз.", videoUrl: "https://www.youtube.com/embed/HcqpanDadyQ", completed: false }
+                ],
+                test: {
+                    questions: [
+                        { question: "AI дегеніміз не?", options: ["Автоматтандыру", "Жасанды интеллект", "Деректер базасы", "Операциялық жүйе"], correct: 1 },
+                        { question: "Machine Learning қандай оқыту түрі бар?", options: ["Тек бақыланатын", "Тек бақыланбайтын", "Екеуі де бар", "Ешқайсысы"], correct: 2 },
+                        { question: "Терең оқыту қай салаға жатады?", options: ["Web", "AI", "Game", "Database"], correct: 1 }
+                    ],
+                    completed: false
+                }
+            },
+            { 
+                id: 3, 
+                title: "Веб-әзірлеу", 
+                description: "HTML, CSS, JavaScript толық курс", 
+                duration: "35 сағат", 
+                lessons: 40, 
+                progress: 0, 
+                level: "Бастаушы", 
+                icon: "fab fa-html5",
+                courseLessons: [
+                    { id: 1, title: "1-сабақ: HTML негіздері", content: "HTML - веб-беттердің құрылымы. Бұл сабақта тегтер, элементтер және құрылымды үйренесіз.", videoUrl: "https://www.youtube.com/embed/mJgBOIoGihA", completed: false },
+                    { id: 2, title: "2-сабақ: CSS стильдері", content: "CSS - веб-беттердің дизайны. Бұл сабақта түстер, фон, шрифттер және макеттерді үйренесіз.", videoUrl: "https://www.youtube.com/embed/1Rs2ND1ryYc", completed: false }
+                ],
+                test: {
+                    questions: [
+                        { question: "HTML дегеніміз не?", options: ["Hyper Text Markup Language", "High Tech Modern Language", "Hyper Transfer Markup Language", "Home Tool Markup Language"], correct: 0 },
+                        { question: "CSS қандай мақсатта қолданылады?", options: ["Құрылым үшін", "Стильдеу үшін", "Логика үшін", "Деректер үшін"], correct: 1 },
+                        { question: "JavaScript қайда орындалады?", options: ["Серверде", "Браузерде", "Екеуінде де", "Мәліметтер базасында"], correct: 2 }
+                    ],
+                    completed: false
+                }
+            }
+        ];
+
+        // Пайдаланушының курстарын жүктеу (сабақтар мен тесттерді қосу)
+        function loadUserCourses() {
+            if (currentUser && currentUser.courseProgress) {
+                courses.forEach(course => {
+                    const saved = currentUser.courseProgress[course.id];
+                    if (saved) {
+                        course.progress = saved.progress || 0;
+                        if (course.courseLessons) {
+                            course.courseLessons.forEach((lesson, idx) => {
+                                lesson.completed = saved.lessons ? saved.lessons[idx] : false;
+                            });
+                        }
+                        if (course.test) {
+                            course.test.completed = saved.testCompleted || false;
+                        }
+                    }
+                });
+            }
+        }
+
+        // Пайдаланушы деректерін сақтау (сабақтар мен тесттерді сақтау)
+        function saveUserData() {
+            if (currentUser) {
+                if (!currentUser.courseProgress) currentUser.courseProgress = {};
+                courses.forEach(course => {
+                    currentUser.courseProgress[course.id] = {
+                        progress: course.progress,
+                        lessons: course.courseLessons ? course.courseLessons.map(l => l.completed) : [],
+                        testCompleted: course.test ? course.test.completed : false
+                    };
+                });
+                localStorage.setItem('lms_current_user', JSON.stringify(currentUser));
+                const userIndex = users.findIndex(u => u.email === currentUser.email);
+                if (userIndex !== -1) {
+                    users[userIndex] = currentUser;
+                    localStorage.setItem('lms_users', JSON.stringify(users));
+                }
+            }
+        }
+
+        // Курстың жалпы прогрессін есептеу
+        function updateCourseProgress(course) {
+            if (course.courseLessons && course.courseLessons.length > 0) {
+                const completedLessons = course.courseLessons.filter(l => l.completed).length;
+                course.progress = Math.floor((completedLessons / course.courseLessons.length) * 100);
+                if (course.test && course.test.completed) {
+                    course.progress = 100;
+                }
+            }
+            saveUserData();
+        }
+
+        // Навигацияны жаңарту
+        function updateNav() {
+            const navAuth = document.getElementById('navAuth');
+            if (currentUser) {
+                navAuth.innerHTML = `
+                    <div class="user-info">
+                        <span class="user-name"><i class="fas fa-user-circle"></i> ${currentUser.fullname}</span>
+                        <button class="btn btn-outline" onclick="logout()">Шығу</button>
+                    </div>
+                `;
+                document.getElementById('userName').innerText = currentUser.fullname;
+            } else {
+                navAuth.innerHTML = `
+                    <button class="btn btn-outline" onclick="showAuthModal('login')">Кіру</button>
+                    <button class="btn btn-primary" onclick="showAuthModal('register')">Тіркелу</button>
+                `;
+            }
+        }
+
+        // Беттерді көрсету
+        function showPage(page) {
+            if (page === 'dashboard' && !currentUser) {
+                showAuthModal('login');
+                return;
+            }
+            
+            document.getElementById('homePage').style.display = 'none';
+            document.getElementById('coursesPage').style.display = 'none';
+            document.getElementById('courseDetailPage').style.display = 'none';
+            document.getElementById('dashboardPage').style.display = 'none';
+            
+            if (page === 'home') document.getElementById('homePage').style.display = 'block';
+            else if (page === 'courses') { document.getElementById('coursesPage').style.display = 'block'; renderCourses(); }
+            else if (page === 'dashboard') { document.getElementById('dashboardPage').style.display = 'block'; renderDashboard(); }
+            
+            document.querySelectorAll('.nav-links a').forEach(link => link.classList.remove('active'));
+            if (event && event.target) event.target.classList.add('active');
+        }
+
+        function showCoursesPage() {
+            showPage('courses');
+        }
+
+        // Курстарды рендерлеу
+        function renderCourses() {
+            const grid = document.getElementById('coursesGrid');
+            if (!grid) return;
+            grid.innerHTML = courses.map(course => `
+                <div class="course-card" onclick="openCourse(${course.id})">
+                    <div class="course-image"><i class="${course.icon}" style="font-size: 4rem;"></i></div>
+                    <div class="course-info">
+                        <h3>${course.title}</h3>
+                        <p>${course.description}</p>
+                        <div class="course-meta"><span><i class="fas fa-clock"></i> ${course.duration}</span><span><i class="fas fa-book"></i> ${course.courseLessons ? course.courseLessons.length : course.lessons} сабақ</span></div>
+                        <div class="progress-bar"><div class="progress-fill" style="width: ${course.progress}%"></div></div>
+                        <p style="font-size: 0.875rem; color: #4f46e5;">Прогресс: ${course.progress}%</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Курсты ашу
+        function openCourse(courseId) {
+            if (!currentUser) { showAuthModal('login'); return; }
+            currentCourse = courses.find(c => c.id === courseId);
+            if (!currentCourse) return;
+            renderCourseDetail();
+            document.getElementById('coursesPage').style.display = 'none';
+            document.getElementById('courseDetailPage').style.display = 'block';
+        }
+
+        // Курс ішін рендерлеу
+        function renderCourseDetail() {
+            const container = document.getElementById('courseDetailContent');
+            const completedLessons = currentCourse.courseLessons ? currentCourse.courseLessons.filter(l => l.completed).length : 0;
+            const allLessonsCompleted = currentCourse.courseLessons ? completedLessons === currentCourse.courseLessons.length : false;
+            const testCompleted = currentCourse.test ? currentCourse.test.completed : false;
+
+            container.innerHTML = `
+                <div class="course-header">
+                    <h1><i class="${currentCourse.icon}"></i> ${currentCourse.title}</h1>
+                    <p>${currentCourse.description}</p>
+                    <div class="progress-bar" style="margin-top: 1rem;"><div class="progress-fill" style="width: ${currentCourse.progress}%"></div></div>
+                    <p>Жалпы прогресс: ${currentCourse.progress}% (${completedLessons}/${currentCourse.courseLessons ? currentCourse.courseLessons.length : 0} сабақ)</p>
+                </div>
+                <div class="lesson-list">
+                    <h2 style="margin-bottom: 1rem;"><i class="fas fa-book-open"></i> Сабақтар</h2>
+                    ${currentCourse.courseLessons ? currentCourse.courseLessons.map((lesson, idx) => `
+                        <div class="lesson-item ${lesson.completed ? 'completed' : ''}" onclick="openLesson(${idx})">
+                            <div class="lesson-title">
+                                <h3>${lesson.title}</h3>
+                                ${lesson.completed ? '<span class="lesson-status"><i class="fas fa-check-circle"></i> Аяқталды</span>' : '<span class="lesson-status" style="color: #a0a0c0;"><i class="fas fa-play-circle"></i> Өту</span>'}
+                            </div>
+                        </div>
+                    `).join('') : '<p>Сабақтар жүктелуде...</p>'}
+                </div>
+                <div class="test-section">
+                    <h2><i class="fas fa-puzzle-piece"></i> Курстық тест</h2>
+                    ${testCompleted ? '<div class="test-result success"><i class="fas fa-trophy"></i> Тест сәтті тапсырылды! Сіз бұл курсты аяқтадыңыз.</div>' : 
+                      (allLessonsCompleted ? renderTestHTML() : '<p style="color: #a0a0c0;">Тестті тапсыру үшін алдымен барлық сабақтарды аяқтаңыз.</p>')}
+                </div>
+            `;
+            if (allLessonsCompleted && !testCompleted) {
+                attachTestHandlers();
+            }
+        }
+
+        function renderTestHTML() {
+            return `
+                <div id="testContainer">
+                    ${currentCourse.test.questions.map((q, idx) => `
+                        <div class="test-question" data-qidx="${idx}">
+                            <p>${idx+1}. ${q.question}</p>
+                            ${q.options.map((opt, optIdx) => `
+                                <label class="test-option">
+                                    <input type="radio" name="q${idx}" value="${optIdx}">
+                                    <span>${opt}</span>
+                                </label>
+                            `).join('')}
+                        </div>
+                    `).join('')}
+                    <button class="btn btn-primary" onclick="submitTest()">Тестті тапсыру</button>
+                    <div id="testResult" class="test-result"></div>
+                </div>
+            `;
+        }
+
+        function attachTestHandlers() {}
+
+        function submitTest() {
+            let score = 0;
+            currentCourse.test.questions.forEach((q, idx) => {
+                const selected = document.querySelector(`input[name="q${idx}"]:checked`);
+                if (selected && parseInt(selected.value) === q.correct) score++;
+            });
+            const passed = score >= (currentCourse.test.questions.length / 2);
+            const resultDiv = document.getElementById('testResult');
+            if (passed) {
+                currentCourse.test.completed = true;
+                updateCourseProgress(currentCourse);
+                saveUserData();
+                resultDiv.className = 'test-result success';
+                resultDiv.innerHTML = `<i class="fas fa-check-circle"></i> Құттықтаймыз! Сіз тестті сәтті тапсырдыңыз (${score}/${currentCourse.test.questions.length}). Курс аяқталды!`;
+                setTimeout(() => {
+                    renderCourseDetail();
+                    renderCourses();
+                    renderDashboard();
+                }, 2000);
+            } else {
+                resultDiv.className = 'test-result fail';
+                resultDiv.innerHTML = `<i class="fas fa-times-circle"></i> Тесттен өте алмадыңыз (${score}/${currentCourse.test.questions.length}). Қайта оқып көріңіз.`;
+            }
+        }
+
+        function openLesson(lessonIndex) {
+            const lesson = currentCourse.courseLessons[lessonIndex];
+            if (!lesson) return;
+            const modalDiv = document.createElement('div');
+            modalDiv.className = 'modal';
+            modalDiv.style.display = 'flex';
+            modalDiv.innerHTML = `
+                <div class="modal-content" style="max-width: 700px; width: 90%;">
+                    <h2>${lesson.title}</h2>
+                    <div style="margin: 1rem 0;">
+                        <iframe width="100%" height="315" src="${lesson.videoUrl}" frameborder="0" allowfullscreen></iframe>
+                    </div>
+                    <p style="line-height: 1.6;">${lesson.content}</p>
+                    <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                        <button class="btn btn-success" onclick="completeLesson(${lessonIndex})">Сабақты аяқталды деп белгілеу</button>
+                        <button class="btn btn-outline" onclick="this.closest('.modal').remove()">Жабу</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modalDiv);
+        }
+
+        function completeLesson(lessonIndex) {
+            const lesson = currentCourse.courseLessons[lessonIndex];
+            if (lesson && !lesson.completed) {
+                lesson.completed = true;
+                updateCourseProgress(currentCourse);
+                saveUserData();
+                alert(`«${lesson.title}» сабағы аяқталды!`);
+                document.querySelectorAll('.modal').forEach(m => m.remove());
+                renderCourseDetail();
+                renderCourses();
+                renderDashboard();
+            }
+        }
+
+        // Кабинетті рендерлеу
+        function renderDashboard() {
+            if (!currentUser) return;
+            
+            const totalProgress = Math.floor(courses.reduce((sum, c) => sum + c.progress, 0) / courses.length);
+            document.getElementById('completedCourses').innerText = courses.filter(c => c.progress === 100).length;
+            document.getElementById('studyHours').innerText = Math.floor(totalProgress * 0.4);
+            document.getElementById('certificates').innerText = courses.filter(c => c.progress === 100).length;
+            document.getElementById('progress').innerText = totalProgress;
+            document.getElementById('aiRecommendation').innerHTML = getAIRecommendation();
+            
+            const currentCoursesDiv = document.getElementById('currentCourses');
+            const completedCoursesDiv = document.getElementById('completedCoursesList');
+            
+            currentCoursesDiv.innerHTML = courses.filter(c => c.progress < 100).map(course => `
+                <div class="course-card" onclick="openCourse(${course.id})">
+                    <div class="course-image"><i class="${course.icon}" style="font-size: 3rem;"></i></div>
+                    <div class="course-info">
+                        <h3>${course.title}</h3>
+                        <div class="progress-bar"><div class="progress-fill" style="width: ${course.progress}%"></div></div>
+                        <p>Прогресс: ${course.progress}%</p>
+                        <button class="btn btn-primary" style="width: 100%;" onclick="event.stopPropagation(); openCourse(${course.id})">Оқуды жалғастыру</button>
+                    </div>
+                </div>
+            `).join('');
+            
+            completedCoursesDiv.innerHTML = courses.filter(c => c.progress >= 100).map(course => `
+                <div class="course-card">
+                    <div class="course-image"><i class="${course.icon}" style="font-size: 3rem;"></i></div>
+                    <div class="course-info">
+                        <h3>${course.title}</h3>
+                        <p><i class="fas fa-check-circle" style="color: #4f46e5;"></i> Аяқталды</p>
+                        <button class="btn btn-outline" style="width: 100%;" onclick="alert('Сертификат жүктелуде...')">Сертификат алу</button>
+                    </div>
+                </div>
+            `).join('');
+            
+            if (completedCoursesDiv.innerHTML === '') completedCoursesDiv.innerHTML = '<p style="text-align: center;">Әлі аяқталған курс жоқ</p>';
+        }
+
+        function getAIRecommendation() {
+            const inProgress = courses.filter(c => c.progress > 0 && c.progress < 100);
+            if (inProgress.length > 0) return `«${inProgress[0].title}» курсын жалғастырыңыз! Прогрессіңіз ${inProgress[0].progress}%`;
+            const notStarted = courses.filter(c => c.progress === 0);
+            if (notStarted.length > 0) return `Сізге «${notStarted[0].title}» курсын бастауды ұсынамыз. Бұл сіздің мамандығыңызға өте сәйкес келеді.`;
+            return "Барлық курстарды аяқтадыңыз! Жаңа курстар күтіңіз.";
+        }
+
+        // Аутентификация
+        let authMode = 'login';
+        
+        function showAuthModal(mode) {
+            authMode = mode;
+            const modal = document.getElementById('authModal');
+            const title = document.getElementById('modalTitle');
+            const nameField = document.getElementById('nameField');
+            const submitBtn = document.getElementById('authSubmitBtn');
+            const switchText = document.getElementById('switchText');
+            const switchLink = document.getElementById('switchLink');
+            
+            if (mode === 'login') {
+                title.innerText = 'Кіру';
+                nameField.style.display = 'none';
+                submitBtn.innerText = 'Кіру';
+                switchText.innerText = 'Аккаунтыңыз жоқ па?';
+                switchLink.innerText = 'Тіркелу';
+            } else {
+                title.innerText = 'Тіркелу';
+                nameField.style.display = 'block';
+                submitBtn.innerText = 'Тіркелу';
+                switchText.innerText = 'Аккаунтыңыз бар ма?';
+                switchLink.innerText = 'Кіру';
+            }
+            document.getElementById('authError').style.display = 'none';
+            document.getElementById('authForm').reset();
+            modal.classList.add('active');
+        }
+        
+        function closeAuthModal() { document.getElementById('authModal').classList.remove('active'); }
+        
+        document.getElementById('switchLink').onclick = () => showAuthModal(authMode === 'login' ? 'register' : 'login');
+        
+        document.getElementById('authForm').onsubmit = (e) => {
+            e.preventDefault();
+            const email = document.getElementById('authEmail').value;
+            const password = document.getElementById('authPassword').value;
+            const errorDiv = document.getElementById('authError');
+            
+            if (authMode === 'login') {
+                const user = users.find(u => u.email === email && u.password === password);
+                if (user) {
+                    currentUser = user;
+                    localStorage.setItem('lms_current_user', JSON.stringify(currentUser));
+                    loadUserCourses();
+                    updateNav();
+                    closeAuthModal();
+                    showPage('dashboard');
+                    alert(`Қош келдіңіз, ${user.fullname}!`);
+                } else {
+                    errorDiv.innerText = 'Email немесе құпия сөз қате!';
+                    errorDiv.style.display = 'block';
+                }
+            } else {
+                const fullname = document.getElementById('authFullname').value;
+                if (!fullname) {
+                    errorDiv.innerText = 'Аты-жөніңізді толтырыңыз!';
+                    errorDiv.style.display = 'block';
+                    return;
+                }
+                if (users.find(u => u.email === email)) {
+                    errorDiv.innerText = 'Бұл email тіркелген!';
+                    errorDiv.style.display = 'block';
+                    return;
+                }
+                const newUser = { email, password, fullname, courseProgress: {} };
+                users.push(newUser);
+                localStorage.setItem('lms_users', JSON.stringify(users));
+                currentUser = newUser;
+                localStorage.setItem('lms_current_user', JSON.stringify(currentUser));
+                updateNav();
+                closeAuthModal();
+                showPage('dashboard');
+                alert(`Құттықтаймыз, ${fullname}! Тіркелу сәтті өтті!`);
+            }
+        };
+        
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('lms_current_user');
+            updateNav();
+            showPage('home');
+            alert('Сәтті шықтыңыз!');
+        }
+        
+        // Чат
+        function addMessage(text, isUser = false) {
+            const messagesDiv = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user' : 'bot'}`;
+            messageDiv.innerHTML = `<p>${text}</p>`;
+            messagesDiv.appendChild(messageDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+        
+        function getAIResponse(question) {
+            if (!currentUser) return "Алдымен тіркеліңіз немесе кіріңіз! Содан кейін сұрақтарыңызға жауап бере аламын.";
+            const q = question.toLowerCase();
+            if (q.includes('салем')) return "Сәлем! Қалайсыз?";
+            if (q.includes('курс')) return `Сізде ${courses.filter(c => c.progress > 0).length} курс басталған. Жалпы прогрессіңіз ${Math.floor(courses.reduce((s,c)=>s+c.progress,0)/courses.length)}%`;
+            if (q.includes('прогресс')) return `Сіздің жалпы прогрессіңіз: ${Math.floor(courses.reduce((s,c)=>s+c.progress,0)/courses.length)}%`;
+            return "Сұрағыңыз үшін рахмет! Жауап дайындалуда. support@smartlms.kz поштасына жазыңыз.";
+        }
+        
+        document.getElementById('sendChat').onclick = () => {
+            const input = document.getElementById('chatInput');
+            const msg = input.value.trim();
+            if (msg) {
+                addMessage(msg, true);
+                input.value = '';
+                setTimeout(() => addMessage(getAIResponse(msg), false), 500);
+            }
+        };
+        document.getElementById('chatInput').onkeypress = (e) => { if (e.key === 'Enter') document.getElementById('sendChat').click(); };
+        document.querySelector('.chat-toggle').onclick = () => document.getElementById('chatWidget').classList.toggle('minimized');
+        
+        function scrollToFeatures() { document.getElementById('features').scrollIntoView({ behavior: 'smooth' }); }
+        
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.onclick = function() {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                document.getElementById('currentTab').classList.remove('active');
+                document.getElementById('completedTab').classList.remove('active');
+                if (this.dataset.tab === 'current') document.getElementById('currentTab').classList.add('active');
+                else document.getElementById('completedTab').classList.add('active');
+            };
+        });
+        
+        // Функцияларды глобалды ету
+        window.openCourse = openCourse;
+        window.openLesson = openLesson;
+        window.completeLesson = completeLesson;
+        window.submitTest = submitTest;
+        window.showCoursesPage = showCoursesPage;
+        
+        loadUserCourses();
+        updateNav();
+        renderCourses();
+        if (currentUser) showPage('dashboard');
+        else showPage('home');
+    </script>
+</body>
+</html>
